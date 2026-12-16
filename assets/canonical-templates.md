@@ -1,6 +1,6 @@
 # Canonical Templates — Estructura interna de cada archivo
 
-Esta es la estructura **mínima esperada** de cada uno de los 10 archivos canónicos. Adaptala según el dominio, pero respetá las secciones marcadas como obligatorias.
+Esta es la estructura **mínima esperada** de cada archivo canónico. `03`, `04`, `05`, `07` y `08` se crean solo si aplican al proyecto (ver `SKILL.md`). Adaptala según el dominio, pero respetá las secciones marcadas como obligatorias.
 
 ---
 

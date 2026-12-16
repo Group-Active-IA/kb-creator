@@ -20,12 +20,14 @@ class KnowledgeBaseContractTests(unittest.TestCase):
         self.assertIn('Preserve unknown fields and other phase records', STATE)
 
     def test_reusing_canonical_kb_preserves_files_without_running_generation(self):
-        self.assertRegex(SKILL, r"(?im)^- .*`reuse`.*10 canónicos.*sin escribir")
+        self.assertRegex(SKILL, r"(?im)^- .*`reuse`.*núcleo obligatorio.*sin escribir")
         self.assertRegex(SKILL, r"(?im)^.*`reuse`.*orquestador registra")
         self.assertRegex(SKILL, r"(?im)^.*KB parcial.*no sobrescrib")
 
-    def test_core_files_keep_their_names_and_thematic_files_are_unlimited(self):
-        self.assertIn("sin límite", SKILL)
+    def test_only_needed_files_are_created_and_omissions_are_listed(self):
+        for text in ("Núcleo obligatorio", "`01`, `02`, `06`, `09`, `10`", "`03`, `04`, `05`, `07`, `08`",
+                     "solo si **no aplica**", "condicional omitido con su motivo"):
+            self.assertIn(text, SKILL)
         self.assertIn("No resumas hasta perder información", SKILL)
 
     def test_nothing_said_in_conversation_is_left_untraced(self):
