@@ -24,6 +24,21 @@ class KnowledgeBaseContractTests(unittest.TestCase):
         self.assertRegex(SKILL, r"(?im)^.*`reuse`.*orquestador registra")
         self.assertRegex(SKILL, r"(?im)^.*KB parcial.*no sobrescrib")
 
+    def test_core_files_keep_their_names_and_thematic_files_are_unlimited(self):
+        self.assertIn("sin límite", SKILL)
+        self.assertIn("No resumas hasta perder información", SKILL)
+
+    def test_nothing_said_in_conversation_is_left_untraced(self):
+        section = SKILL.split("### Nada en el aire", 1)[1].split("### Mode A", 1)[0]
+        for text in ("trazabilidad", "**Suposición**", "**(TBD)**", "cuál manda"):
+            self.assertIn(text, section)
+
+
+    def test_update_variant_keeps_current_docs_clean_and_archives_replaced_text(self):
+        section = SKILL.split("### Variante `update`", 1)[1].split("### Mode A", 1)[0]
+        for text in ("Impacto, sin escribir", "lista aprobada", "knowledge-base/archivo/", "quién lo aprobó", "No renumeres"):
+            self.assertIn(text, section)
+
 
 if __name__ == "__main__":
     unittest.main()

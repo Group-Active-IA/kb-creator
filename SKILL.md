@@ -1,7 +1,7 @@
 ---
 name: kb-creator
 description: >
-  Builds a structured project knowledge base of 10 canonical .md files at knowledge-base/ (project root). Has dual mode: silent generation from existing source documents in docs/, or interactive iterative creation from scratch.
+  Builds a structured project knowledge base at knowledge-base/ (project root): 10 canonical core .md files plus as many thematic files as the project needs. Has dual mode: silent generation from existing source documents in docs/, or interactive iterative creation from scratch.
   Trigger: When user asks to create, build, or generate a knowledge base for a project, document a project from source documents (.txt, .docx, .pdf), or asks to "armar base de conocimiento" / "crear KB" / "documentar proyecto".
 license: Apache-2.0
 metadata:
@@ -14,9 +14,10 @@ metadata:
 - Generar una base de conocimiento estructurada y navegable para un proyecto.
 - Convertir documentos monolíticos (`.txt`, `.docx`, `.pdf`, `.md` largos) en una KB temática.
 - Documentar un sistema desde cero acompañando al usuario como socio estratégico.
+- Actualizar una KB existente cuando entran funcionalidades nuevas o cambia el plan (variante `update`).
 
 **Don't use when:**
-- Ya existe `knowledge-base/` con los 10 archivos canónicos completos (sugerí actualizar archivos puntuales en su lugar).
+- Ya existe `knowledge-base/` completa y no hay ningún cambio que registrar. Con un cambio de alcance o de plan, usá la variante `update`.
 - El usuario pide UN documento específico (es una skill de KB completa, no de archivos sueltos).
 
 ---
@@ -28,10 +29,24 @@ En fundación, la fase `kb` recibe una variante confirmada. Ejecutá ese plan au
 - `import`: usá Mode A con las fuentes confirmadas. Pueden estar fuera de `docs/`. Verificá antes que sean archivos accesibles y compatibles; informá si falta alguno y esperá a que se confirme el reemplazo.
 - `interview`: usá Mode B. Preguntá por la información necesaria antes de escribir y reutilizá evidencia disponible para evitar preguntas repetidas.
 - `reuse`: verificá los 10 canónicos y el índice de `knowledge-base/` sin escribir en sus archivos. Devolvé las rutas verificadas y la metadata respaldada por la KB. Si falta metadata, el orquestador registra estas rutas y la evidencia disponible en el estado confirmado.
+- `update`: actualizá una KB existente a partir de un cambio aprobado. Ver «Variante `update`».
 
 Si hay una KB parcial, no sobrescribas los documentos existentes. Reutilizá como entrada los documentos verificados y acordá cómo completar los faltantes antes de generarlos. Si los documentos existentes pertenecen a la misma ejecución interrumpida, retomá con los pendientes del plan confirmado. Escribí solo los archivos pendientes.
 
 En uso independiente, aplicá esta detección automática:
+
+### Variante `update` — cambios sobre una KB existente
+
+Se usa cuando entran funcionalidades nuevas o cambia una decisión. No regenera la KB.
+
+1. **Impacto, sin escribir.** Leé `knowledge-base/README.md` y los archivos relacionados. Devolvé, por archivo, qué se agrega, qué se reemplaza y qué queda igual, y qué decisiones aprobadas contradice el cambio. Si el orquestador pide solo el impacto, terminá acá.
+2. **Aprobación.** Escribí solo los archivos de la lista aprobada. Si aparece otro, volvé a preguntar.
+3. **Vigente.** Los archivos de la KB muestran solo lo vigente. No dejes texto tachado ni «antes era».
+4. **Archivo.** Copiá el texto reemplazado a `knowledge-base/archivo/<fecha>-<slug>.md`, con la ruta de origen. El índice aclara que `archivo/` no es vigente y no se lee salvo pedido. Lo reemplazado no se borra.
+5. **Decisión.** Sumá en `09_decisiones_y_supuestos.md` qué cambió, por qué, qué reemplaza y **quién lo aprobó**. Si no hubo aprobación, escribí `(TBD)`.
+6. **IDs.** No renumeres reglas (`RN-XX`) ni historias existentes; no reutilices los retirados.
+7. **Contraste.** Buscá en los archivos vigentes los términos reemplazados y verificá que no quede ninguna contradicción. Cerrá `10_preguntas_abiertas.md` en lo que el cambio resolvió.
+8. **Índice.** Actualizá `README.md` y, si hay estado orquestado, `state.kb.files`, sin incluir `archivo/`.
 
 ### Mode A — From existing source docs (silent)
 
@@ -53,7 +68,7 @@ En uso independiente, aplicá esta detección automática:
 ### Output location (ambos modos)
 Todos los archivos de la KB van a `knowledge-base/` en la **raíz del proyecto**. **NUNCA** mezclar con `docs/` (que contiene los documentos fuente).
 
-### Canonical files (10 obligatorios)
+### Archivos núcleo (10) y archivos temáticos (sin límite)
 
 La KB **DEBE** contener estos 10 archivos con estos nombres exactos:
 
@@ -74,14 +89,32 @@ Más un `README.md` índice en `knowledge-base/README.md`.
 
 Ver `assets/canonical-templates.md` para la estructura interna esperada de cada archivo.
 
-### Optional extras (permitidos)
+### Archivos temáticos: la cantidad no es fija
 
-Si el dominio lo requiere, podés agregar archivos extra con prefijo `1X_` o `2X_` y nombre kebab-case. Ejemplos:
-- `11_pagos_mercadopago.md` (e-commerce con pasarela específica)
-- `12_devops_y_despliegue.md` (proyecto con infra compleja)
-- `13_observabilidad.md` (sistema con telemetría no trivial)
+Los 10 núcleo son el índice estable que leen `roadmap-generator` y
+`agent-instruction`, por eso conservan su nombre. No son un techo:
 
-Los extras **nunca reemplazan** los 10 canónicos — los complementan.
+- Creá **tantos archivos temáticos como el proyecto necesite** (`11_`, `12_`, …,
+  nombre kebab o snake): pantallas, cada integración compleja, operación,
+  referencias, etc.
+- Cuando un tema no entra con su detalle en un núcleo, pasalo a un temático y
+  enlazalo. No resumas hasta perder información.
+- Si un núcleo no aplica, dejalo como una nota breve que diga por qué o dónde
+  está el contenido; no lo rellenes.
+- `README.md` lista todos los archivos con su contenido.
+
+### Nada en el aire
+
+Si la KB nace de una conversación o de un discovery, antes de cerrar:
+
+1. Contrastá cada decisión, requisito, respuesta y aclaración del usuario contra
+   la KB.
+2. Escribí un archivo de trazabilidad (`pedido → archivo → estado`) y, si hubo
+   preguntas, otro con las preguntas, opciones y respuestas literales.
+3. Lo que propusiste vos va marcado como **Suposición**; lo desconocido, **(TBD)**.
+4. Las contradicciones (una respuesta posterior que cambia otra, una maqueta que
+   no coincide con una decisión) se anotan y se indica cuál manda.
+5. Copiá al proyecto las referencias que vivan en carpetas temporales.
 
 ### Mode A workflow (silent)
 
