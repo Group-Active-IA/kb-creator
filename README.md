@@ -1,12 +1,12 @@
 # kb-creator
 
-Skill para construir **bases de conocimiento estructuradas** (10 archivos canónicos `.md`) sobre cualquier proyecto, automáticamente o de forma iterativa.
+Skill para construir **bases de conocimiento estructuradas** (un núcleo de archivos `.md` más los que el proyecto necesite) sobre cualquier proyecto, automáticamente o de forma iterativa.
 
 ---
 
 ## ¿Qué hace?
 
-Genera una base de conocimiento navegable y consistente en `knowledge-base/` (raíz del proyecto) siguiendo un contrato de **10 archivos canónicos** que cubren todos los aspectos críticos de un sistema:
+Genera una base de conocimiento navegable y consistente en `knowledge-base/` (raíz del proyecto) con un núcleo obligatorio (`01`, `02`, `06`, `09`, `10` y el índice). `03`, `04`, `05`, `07` y `08` se crean solo si el proyecto los necesita, y se suman archivos temáticos cuando hacen falta:
 
 1. Visión y objetivos
 2. Descripción general
@@ -52,7 +52,7 @@ Le decís al agente:
 "creá la base de conocimiento del proyecto"
 ```
 
-→ El agente lee los 3 documentos de `docs/` y genera `knowledge-base/` en la raíz con los 10 archivos + `README.md` índice.
+→ El agente lee los 3 documentos de `docs/` y genera `knowledge-base/` en la raíz con los archivos que el proyecto necesita y el `README.md` índice.
 
 ### Mode B (interactive) — proyecto desde cero
 
@@ -91,7 +91,7 @@ proyecto/
     └── 11_xxx.md, 12_xxx.md, ...      # Extras opcionales según dominio
 ```
 
-Los 10 canónicos son **siempre obligatorios**. Si el dominio lo requiere (ej. e-commerce con pasarela de pago específica), la skill agrega archivos extra con prefijo `1X_` y nombre kebab-case.
+El núcleo (`01`, `02`, `06`, `09`, `10`) es obligatorio y los condicionales se crean solo si aplican. Si el dominio lo requiere (ej. e-commerce con pasarela de pago específica), la skill agrega archivos extra con prefijo `1X_` y nombre kebab-case.
 
 ---
 

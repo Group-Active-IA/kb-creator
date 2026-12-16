@@ -1,7 +1,7 @@
 ---
 name: kb-creator
 description: >
-  Builds a structured project knowledge base at knowledge-base/ (project root): 10 canonical core .md files plus as many thematic files as the project needs. Has dual mode: silent generation from existing source documents in docs/, or interactive iterative creation from scratch.
+  Builds a structured project knowledge base at knowledge-base/ (project root): a small required core, plus the other canonical and thematic .md files the project actually needs. Has dual mode: silent generation from existing source documents in docs/, or interactive iterative creation from scratch.
   Trigger: When user asks to create, build, or generate a knowledge base for a project, document a project from source documents (.txt, .docx, .pdf), or asks to "armar base de conocimiento" / "crear KB" / "documentar proyecto".
 license: Apache-2.0
 metadata:
@@ -28,7 +28,7 @@ En fundación, la fase `kb` recibe una variante confirmada. Ejecutá ese plan au
 
 - `import`: usá Mode A con las fuentes confirmadas. Pueden estar fuera de `docs/`. Verificá antes que sean archivos accesibles y compatibles; informá si falta alguno y esperá a que se confirme el reemplazo.
 - `interview`: usá Mode B. Preguntá por la información necesaria antes de escribir y reutilizá evidencia disponible para evitar preguntas repetidas.
-- `reuse`: verificá los 10 canónicos y el índice de `knowledge-base/` sin escribir en sus archivos. Devolvé las rutas verificadas y la metadata respaldada por la KB. Si falta metadata, el orquestador registra estas rutas y la evidencia disponible en el estado confirmado.
+- `reuse`: verificá el núcleo obligatorio, los archivos que lista el índice y el índice de `knowledge-base/` sin escribir en sus archivos. Devolvé las rutas verificadas y la metadata respaldada por la KB. Si falta metadata, el orquestador registra estas rutas y la evidencia disponible en el estado confirmado.
 - `update`: actualizá una KB existente a partir de un cambio aprobado. Ver «Variante `update`».
 
 Si hay una KB parcial, no sobrescribas los documentos existentes. Reutilizá como entrada los documentos verificados y acordá cómo completar los faltantes antes de generarlos. Si los documentos existentes pertenecen a la misma ejecución interrumpida, retomá con los pendientes del plan confirmado. Escribí solo los archivos pendientes.
@@ -46,7 +46,7 @@ Se usa cuando entran funcionalidades nuevas o cambia una decisión. No regenera 
 5. **Decisión.** Sumá en `09_decisiones_y_supuestos.md` qué cambió, por qué, qué reemplaza y **quién lo aprobó**. Si no hubo aprobación, escribí `(TBD)`.
 6. **IDs.** No renumeres reglas (`RN-XX`) ni historias existentes; no reutilices los retirados.
 7. **Contraste.** Buscá en los archivos vigentes los términos reemplazados y verificá que no quede ninguna contradicción. Cerrá `10_preguntas_abiertas.md` en lo que el cambio resolvió.
-8. **Índice.** Actualizá `README.md` y, si hay estado orquestado, `state.kb.files`, sin incluir `archivo/`.
+8. **Índice.** Si el cambio vuelve necesario un condicional o un temático, crealo. Actualizá `README.md` y, si hay estado orquestado, `state.kb.files`, sin incluir `archivo/`.
 
 ### Mode A — From existing source docs (silent)
 
@@ -68,9 +68,13 @@ Se usa cuando entran funcionalidades nuevas o cambia una decisión. No regenera 
 ### Output location (ambos modos)
 Todos los archivos de la KB van a `knowledge-base/` en la **raíz del proyecto**. **NUNCA** mezclar con `docs/` (que contiene los documentos fuente).
 
-### Archivos núcleo (10) y archivos temáticos (sin límite)
+### Los archivos justos y necesarios
 
-La KB **DEBE** contener estos 10 archivos con estos nombres exactos:
+Generá los archivos que el proyecto necesita: no busques el mínimo ni rellenes para completar una lista. Los nombres de esta tabla son fijos.
+
+**Núcleo obligatorio** (siempre): `01`, `02`, `06`, `09`, `10` y `README.md`.
+
+**Condicionales** (`03`, `04`, `05`, `07`, `08`): crealos cuando haya contenido real para ellos. Sin roles distintos no hay `03`; sin datos persistentes no hay `04`.
 
 | # | Archivo | Contenido |
 |---|---------|-----------|
@@ -89,18 +93,22 @@ Más un `README.md` índice en `knowledge-base/README.md`.
 
 Ver `assets/canonical-templates.md` para la estructura interna esperada de cada archivo.
 
+- Omití un condicional solo si **no aplica**. Si aplica pero falta información, crealo y marcá `(TBD)`; si no sabés si aplica, preguntá (o anotalo en `10` en modo silencioso).
+- `README.md` lista cada archivo presente y, aparte, cada condicional omitido con su motivo, para distinguir «no aplica» de «se olvidó».
+- Cuando más adelante el proyecto necesite un condicional o un temático, crealo en ese momento y sumalo al índice. No renumeres los existentes.
+
 ### Archivos temáticos: la cantidad no es fija
 
-Los 10 núcleo son el índice estable que leen `roadmap-generator` y
-`agent-instruction`, por eso conservan su nombre. No son un techo:
+Los condicionales y el núcleo conservan su nombre porque `roadmap-generator` y
+`agent-instruction` los reconocen. La tabla no es un techo:
 
 - Creá **tantos archivos temáticos como el proyecto necesite** (`11_`, `12_`, …,
   nombre kebab o snake): pantallas, cada integración compleja, operación,
   referencias, etc.
 - Cuando un tema no entra con su detalle en un núcleo, pasalo a un temático y
   enlazalo. No resumas hasta perder información.
-- Si un núcleo no aplica, dejalo como una nota breve que diga por qué o dónde
-  está el contenido; no lo rellenes.
+- Si un archivo del núcleo obligatorio casi no tiene contenido, dejalo breve;
+  no lo rellenes.
 - `README.md` lista todos los archivos con su contenido.
 
 ### Nada en el aire
@@ -122,9 +130,9 @@ Si la KB nace de una conversación o de un discovery, antes de cerrar:
 
 1. Usá las fuentes confirmadas cuando la variante es `import`. En uso independiente, enumerá `docs/*.{txt,docx,pdf,md}` (excluí README).
 2. Leé todas las fuentes. Si `.active-orchestrator-state.json` existe y tiene una sección `discovery` de nivel superior (escrita por `discovery-research`, distinta de `kb.discovery`), leela también — ver `assets/state-contract.md` §5 para el mapeo exacto de qué campos pre-completa.
-3. Para cada archivo canónico, extraé contenido relevante de las fuentes (y de `discovery`, si la leíste) y estructuralo siguiendo `assets/canonical-templates.md`.
+3. Decidí qué condicionales aplican. Para cada archivo a generar, extraé contenido relevante de las fuentes (y de `discovery`, si la leíste) y estructuralo siguiendo `assets/canonical-templates.md`.
 4. Si una fuente cubre dominios extra (ej. pagos con un PSP específico), creá un archivo extra `1X_*.md`.
-5. Escribí los 10 canónicos + extras + `README.md`, respetando la regla de reanudación para archivos verificados.
+5. Escribí el núcleo, los condicionales que aplican, los temáticos y `README.md`, respetando la regla de reanudación para archivos verificados.
 6. Cerrá con una tabla resumen: `archivo → líneas → temas cubiertos`.
 7. **Si orquestado**: inferí los 6 campos `discovery` de los docs generados y ejecutá el hook de estado (ver `assets/state-contract.md` §4). Fuente: `"ingest"`.
 
@@ -215,6 +223,6 @@ npx skills add https://github.com/Group-Active-IA/kb-creator
 
 ## Resources
 
-- **Templates**: ver [assets/canonical-templates.md](assets/canonical-templates.md) — estructura interna esperada de los 10 archivos canónicos.
+- **Templates**: ver [assets/canonical-templates.md](assets/canonical-templates.md) — estructura interna esperada de los archivos canónicos.
 - **Strategic questions**: ver [assets/strategic-questions.md](assets/strategic-questions.md) — banco de preguntas para Mode B (incluye P0-sys y P0-scale para discovery orquestado).
 - **State contract**: ver [assets/state-contract.md](assets/state-contract.md) — schema slice `state.kb`, algoritmo de escritura condicional, reglas de inferencia Mode A, low-confidence rule, y §5 (pre-fill opcional desde `discovery-research`).
