@@ -14,9 +14,10 @@ metadata:
 - Generar una base de conocimiento estructurada y navegable para un proyecto.
 - Convertir documentos monolíticos (`.txt`, `.docx`, `.pdf`, `.md` largos) en una KB temática.
 - Documentar un sistema desde cero acompañando al usuario como socio estratégico.
+- Actualizar una KB existente cuando entran funcionalidades nuevas o cambia el plan (variante `update`).
 
 **Don't use when:**
-- Ya existe `knowledge-base/` con los 10 archivos canónicos completos (sugerí actualizar archivos puntuales en su lugar).
+- Ya existe `knowledge-base/` completa y no hay ningún cambio que registrar. Con un cambio de alcance o de plan, usá la variante `update`.
 - El usuario pide UN documento específico (es una skill de KB completa, no de archivos sueltos).
 
 ---
@@ -28,10 +29,24 @@ En fundación, la fase `kb` recibe una variante confirmada. Ejecutá ese plan au
 - `import`: usá Mode A con las fuentes confirmadas. Pueden estar fuera de `docs/`. Verificá antes que sean archivos accesibles y compatibles; informá si falta alguno y esperá a que se confirme el reemplazo.
 - `interview`: usá Mode B. Preguntá por la información necesaria antes de escribir y reutilizá evidencia disponible para evitar preguntas repetidas.
 - `reuse`: verificá los 10 canónicos y el índice de `knowledge-base/` sin escribir en sus archivos. Devolvé las rutas verificadas y la metadata respaldada por la KB. Si falta metadata, el orquestador registra estas rutas y la evidencia disponible en el estado confirmado.
+- `update`: actualizá una KB existente a partir de un cambio aprobado. Ver «Variante `update`».
 
 Si hay una KB parcial, no sobrescribas los documentos existentes. Reutilizá como entrada los documentos verificados y acordá cómo completar los faltantes antes de generarlos. Si los documentos existentes pertenecen a la misma ejecución interrumpida, retomá con los pendientes del plan confirmado. Escribí solo los archivos pendientes.
 
 En uso independiente, aplicá esta detección automática:
+
+### Variante `update` — cambios sobre una KB existente
+
+Se usa cuando entran funcionalidades nuevas o cambia una decisión. No regenera la KB.
+
+1. **Impacto, sin escribir.** Leé `knowledge-base/README.md` y los archivos relacionados. Devolvé, por archivo, qué se agrega, qué se reemplaza y qué queda igual, y qué decisiones aprobadas contradice el cambio. Si el orquestador pide solo el impacto, terminá acá.
+2. **Aprobación.** Escribí solo los archivos de la lista aprobada. Si aparece otro, volvé a preguntar.
+3. **Vigente.** Los archivos de la KB muestran solo lo vigente. No dejes texto tachado ni «antes era».
+4. **Archivo.** Copiá el texto reemplazado a `knowledge-base/archivo/<fecha>-<slug>.md`, con la ruta de origen. El índice aclara que `archivo/` no es vigente y no se lee salvo pedido. Lo reemplazado no se borra.
+5. **Decisión.** Sumá en `09_decisiones_y_supuestos.md` qué cambió, por qué, qué reemplaza y **quién lo aprobó**. Si no hubo aprobación, escribí `(TBD)`.
+6. **IDs.** No renumeres reglas (`RN-XX`) ni historias existentes; no reutilices los retirados.
+7. **Contraste.** Buscá en los archivos vigentes los términos reemplazados y verificá que no quede ninguna contradicción. Cerrá `10_preguntas_abiertas.md` en lo que el cambio resolvió.
+8. **Índice.** Actualizá `README.md` y, si hay estado orquestado, `state.kb.files`, sin incluir `archivo/`.
 
 ### Mode A — From existing source docs (silent)
 

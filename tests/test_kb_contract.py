@@ -34,5 +34,11 @@ class KnowledgeBaseContractTests(unittest.TestCase):
             self.assertIn(text, section)
 
 
+    def test_update_variant_keeps_current_docs_clean_and_archives_replaced_text(self):
+        section = SKILL.split("### Variante `update`", 1)[1].split("### Mode A", 1)[0]
+        for text in ("Impacto, sin escribir", "lista aprobada", "knowledge-base/archivo/", "quién lo aprobó", "No renumeres"):
+            self.assertIn(text, section)
+
+
 if __name__ == "__main__":
     unittest.main()
