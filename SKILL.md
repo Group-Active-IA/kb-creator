@@ -1,7 +1,7 @@
 ---
 name: kb-creator
 description: >
-  Builds a structured project knowledge base of 10 canonical .md files at knowledge-base/ (project root). Has dual mode: silent generation from existing source documents in docs/, or interactive iterative creation from scratch.
+  Builds a structured project knowledge base at knowledge-base/ (project root): 10 canonical core .md files plus as many thematic files as the project needs. Has dual mode: silent generation from existing source documents in docs/, or interactive iterative creation from scratch.
   Trigger: When user asks to create, build, or generate a knowledge base for a project, document a project from source documents (.txt, .docx, .pdf), or asks to "armar base de conocimiento" / "crear KB" / "documentar proyecto".
 license: Apache-2.0
 metadata:
@@ -53,7 +53,7 @@ En uso independiente, aplicá esta detección automática:
 ### Output location (ambos modos)
 Todos los archivos de la KB van a `knowledge-base/` en la **raíz del proyecto**. **NUNCA** mezclar con `docs/` (que contiene los documentos fuente).
 
-### Canonical files (10 obligatorios)
+### Archivos núcleo (10) y archivos temáticos (sin límite)
 
 La KB **DEBE** contener estos 10 archivos con estos nombres exactos:
 
@@ -74,14 +74,32 @@ Más un `README.md` índice en `knowledge-base/README.md`.
 
 Ver `assets/canonical-templates.md` para la estructura interna esperada de cada archivo.
 
-### Optional extras (permitidos)
+### Archivos temáticos: la cantidad no es fija
 
-Si el dominio lo requiere, podés agregar archivos extra con prefijo `1X_` o `2X_` y nombre kebab-case. Ejemplos:
-- `11_pagos_mercadopago.md` (e-commerce con pasarela específica)
-- `12_devops_y_despliegue.md` (proyecto con infra compleja)
-- `13_observabilidad.md` (sistema con telemetría no trivial)
+Los 10 núcleo son el índice estable que leen `roadmap-generator` y
+`agent-instruction`, por eso conservan su nombre. No son un techo:
 
-Los extras **nunca reemplazan** los 10 canónicos — los complementan.
+- Creá **tantos archivos temáticos como el proyecto necesite** (`11_`, `12_`, …,
+  nombre kebab o snake): pantallas, cada integración compleja, operación,
+  referencias, etc.
+- Cuando un tema no entra con su detalle en un núcleo, pasalo a un temático y
+  enlazalo. No resumas hasta perder información.
+- Si un núcleo no aplica, dejalo como una nota breve que diga por qué o dónde
+  está el contenido; no lo rellenes.
+- `README.md` lista todos los archivos con su contenido.
+
+### Nada en el aire
+
+Si la KB nace de una conversación o de un discovery, antes de cerrar:
+
+1. Contrastá cada decisión, requisito, respuesta y aclaración del usuario contra
+   la KB.
+2. Escribí un archivo de trazabilidad (`pedido → archivo → estado`) y, si hubo
+   preguntas, otro con las preguntas, opciones y respuestas literales.
+3. Lo que propusiste vos va marcado como **Suposición**; lo desconocido, **(TBD)**.
+4. Las contradicciones (una respuesta posterior que cambia otra, una maqueta que
+   no coincide con una decisión) se anotan y se indica cuál manda.
+5. Copiá al proyecto las referencias que vivan en carpetas temporales.
 
 ### Mode A workflow (silent)
 
